@@ -1,0 +1,33 @@
+[TITLE] Weekly Agenda — Week 2 (Synthetic)
+[DATE]  2026-01-13
+[NOTE]  SYNTHETIC DOCUMENT — for reproducibility only. All names, numbers, and events are fictitious.
+============================================================
+[Service #1] AI Consumer Service
+- MAU: 2.15M (+2.4% WoW). Android crash fix deployed Jan 8; crash rate back to 0.2%.
+- Personalization model v4 A/B test launched; early results show +7% session duration.
+- Issue (WARNING): iOS App Store review rejection for new agent feature (privacy policy wording). Revised submission Jan 14.
+
+[Service #2] AI Phone Service
+- Carrier regulatory approval still pending (BLOCKED — 4 weeks delayed).
+- Spam call detection accuracy improved to 97.3% after model retraining on Q4 data.
+- Partner A API spec agreed. Integration re-scheduled to Feb 3.
+
+[Service #3] AI Business Service
+- Agent Builder 2.0 officially launched. 3 enterprise pilots initiated.
+- Issue (WARNING): Client D reporting latency issues during peak hours (avg 4.1s, SLA 2s). Infrastructure team investigating.
+
+[Service #4] AI Automotive Service
+- Sprint 4/5 started. Real-time traffic integration feature in development.
+- Issue (WARNING): OEM Partner D requested feature scope expansion (+2 features). Timeline impact assessment in progress.
+
+[Service #5] Platform Integration
+- SDK adoption rate: 8/12 teams migrated to v3.1.0. 4 teams pending.
+- New telemetry dashboard launched for internal monitoring.
+
+[Service #6] Ad & Commerce Services
+- CTR recovery: Ad delivery algorithm rolled back; CTR restored to baseline 3.8%.
+- Commerce GMV: KRW 1.18B (slight decline due to post-holiday effect).
+
+[Service #7] Sunset Services
+- Legacy voice assistant: 21K of 24K users notified. 3K unreachable (invalid contacts).
+- Issue (WARNING): 850 enterprise users requesting extension beyond Jan 31 deadline. Policy decision needed from leadership.

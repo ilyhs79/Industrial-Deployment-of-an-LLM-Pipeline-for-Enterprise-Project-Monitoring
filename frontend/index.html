@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confluence LLM Chat</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome for standard icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Left Panel: Chat -->
+        <main class="chat-area">
+            <header class="chat-header">
+                <h2>PMO Agent</h2>
+                <div class="dropdown">
+                    <button id="chat-options-btn" class="icon-btn" title="More Options">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+                    <div id="chat-options-menu" class="dropdown-menu hidden">
+                        <button id="menu-export-btn"><i class="fa-solid fa-file-export"></i> Export Chat</button>
+                        <button id="menu-clear-btn" class="danger"><i class="fa-solid fa-trash-can"></i> Clear
+                            Chat</button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="chat-content" id="chat-messages">
+                <!-- Welcome UI -->
+                <div class="welcome-view">
+                    <div class="logo-icon">📊</div>
+                    <h1 id="welcome-title">PMO Agent</h1>
+                    <div class="source-count"><span id="active-source-count">0</span> context sources</div>
+
+                    <div class="welcome-text">
+                        <p>Welcome to the PMO Knowledge Wiki. Ask anything about project statuses, weekly updates, and historical project issues.</p>
+                        <p>This AI-powered assistant synthesizes data across multiple reports and meeting minutes to provide comprehensive insights and cross-project analysis.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-box">
+                    <textarea id="chat-input" placeholder="Start typing..." rows="1"></textarea>
+                    <div class="input-right">
+                        <span class="context-indicator"><span id="input-source-count">0</span> sources</span>
+                        <button id="send-msg-btn" class="send-btn"><i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Container -->
+        <div class="right-container">
+            <!-- Top Right: Project Status -->
+            <section class="status-panel">
+                <div class="panel-header">
+                    <h2>Project Status</h2>
+                    <button id="refresh-status-btn" class="icon-btn" title="Refresh Status">
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+                </div>
+                <div class="status-table-container">
+                    <table id="status-table">
+                        <thead>
+                            <tr>
+                                <th>Group</th>
+                                <th>Status</th>
+                                <th>주요 현황</th>
+                                <th>이슈</th>
+                            </tr>
+                        </thead>
+                        <tbody id="status-body">
+                            <!-- Dynamic status rows will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Bottom Right: Sources -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>Sources</h2>
+                </div>
+
+                <div class="sources-list-container">
+                    <div id="add-source-form" class="hidden">
+                        <input type="url" id="confluence-url" placeholder="Paste Confluence URL here" required>
+                        <button id="submit-url-btn" class="submit-btn"><i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                    <ul id="sources-list" class="source-items">
+                        <!-- Dynamic sources will be injected here -->
+                        <li id="empty-source-msg" class="empty-msg">No sources added yet.</li>
+                    </ul>
+                    <input type="file" id="csv-file-input" accept=".csv" class="hidden">
+                </div>
+
+                <div class="sidebar-footer">
+                    <button id="add-source-btn" class="add-btn">
+                        <i class="fa-solid fa-plus"></i> URL
+                    </button>
+                    <button id="upload-csv-btn" class="add-btn secondary">
+                        <i class="fa-solid fa-file-csv"></i> CSV
+                    </button>
+                    <button id="ingest-btn" class="ingest-btn" title="Reflect selected sources into Wiki">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Ingest
+                    </button>
+                    <button id="auto-ingest-btn" class="add-btn secondary" title="Auto ingest current week's meetings" style="background: rgba(144, 202, 249, 0.1); color: var(--accent-light);">
+                        <i class="fa-solid fa-robot"></i> Auto Ingest
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

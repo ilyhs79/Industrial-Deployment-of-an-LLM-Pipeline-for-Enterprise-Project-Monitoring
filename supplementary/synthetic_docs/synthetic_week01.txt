@@ -1,0 +1,34 @@
+[TITLE] Weekly Agenda — Week 1 (Synthetic)
+[DATE]  2026-01-06
+[NOTE]  SYNTHETIC DOCUMENT — for reproducibility only. All names, numbers, and events are fictitious.
+============================================================
+[Service #1] AI Consumer Service
+- Mobile app MAU reached 2.1M, up 5% from previous week. Push notification open rate at 18%.
+- New agent workflow v2.3 released; user onboarding funnel improved by 12%.
+- Issue: App crash rate spiked to 0.8% on Android 14 devices following Jan 3 hotfix. Root cause identified (memory leak in background sync), patch scheduled Jan 8.
+
+[Service #2] AI Phone Service
+- Total active users: 850K. Daily call summary generation rate: 94%.
+- Partner A integration for call transcription delayed by 2 weeks due to API spec mismatch.
+- Issue (BLOCKED): Carrier regulatory approval for voice recording feature pending since Dec 15. No timeline confirmed. PMO escalation required.
+
+[Service #3] AI Business Service
+- Enterprise client B onboarding completed (50 seats). Custom workflow builder demo scheduled Jan 10.
+- Agent Builder 2.0 beta closed; 3 critical bugs resolved, 2 minor issues remain.
+- Issue (WARNING): Monthly API usage for Client C exceeded contracted quota by 15%. Billing reconciliation required by Jan 15.
+
+[Service #4] AI Automotive Service
+- Partner D (OEM) integration sprint 3/5 complete. Navigation assistant accuracy at 91.2%.
+- Hardware certification test for voice module passed by OEM lab.
+
+[Service #5] Platform Integration
+- Platform SDK v3.1.0 released to 12 internal teams. Migration guide published.
+- Analytics pipeline latency reduced from 4.2s to 1.8s after query optimization.
+
+[Service #6] Ad & Commerce Services
+- Commerce platform daily GMV: KRW 1.2B. Conversion rate 3.1% (target: 3.5%).
+- Issue (WARNING): Ad delivery algorithm update caused 8% CTR drop for Service #1 inventory. A/B test rollback initiated.
+
+[Service #7] Sunset Services
+- Legacy voice assistant: service termination notice sent to 24K remaining users (Jan 31 cutoff).
+- Data migration to archive completed for 98% of user profiles.

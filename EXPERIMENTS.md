@@ -1,0 +1,244 @@
+# Experimental Methodology
+
+This document describes the experimental setup used to evaluate the four contributions (C1–C4) reported in the paper.
+
+All experiments are run against the real production corpus (22 weekly reports, January–May 2026) and repeated across **three backbone models** to test whether each contribution's value is stable under backbone migration.
+
+---
+
+## Overview
+
+### Baselines
+
+| Baseline | What is disabled / replaced |
+|----------|------------------------------|
+| B1 — No Decomposition | C4 (two-stage pipeline); full raw document per project |
+| B2 — No Entity Normalisation | C1 (taxonomy matching) |
+| B3 — No JSON Repair | C2 (multi-strategy cascade → single `json.loads`) |
+| B4 — Full Regeneration | C3 (history wiped and regenerated each cycle) |
+| B5 — Hybrid RAG | End-to-end alternative: BM25 + dense embeddings, RRF fusion |
+| B6 — Sliding-Window Memory | C3 replaced by last-*k*-weeks context (*k* = 2, 4) |
+| B7 — Append-Only Memory | C3 replaced by naive concatenation, no merge/dedup |
+
+### Backbones
+
+| Model | Corpus coverage |
+|---|---|
+| `gpt-4o-mini-2024-07-18` (deployed) | all 22 documents |
+| `gpt-4.1-mini` | all 22 documents |
+| `gpt-5.2` | 8-document stratified subset (10 for stress test), for cost |
+
+Set `LLM_API_URL`, `LLM_API_KEY`, `LLM_MODEL_NAME` in `backend/.env`. Each script
+overrides `LLM_MODEL_NAME` per arm via its own `MODEL_PLAN`, so no manual switching
+is needed.
+
+> **Note:** `llm_client.py` routes reasoning models (`gpt-5*`, `o1`, `o3`, `o4`)
+> differently — they reject `temperature`/`top_p`/penalties and require
+> `max_completion_tokens` instead of `max_tokens`. This is handled automatically.
+
+---
+
+## Step 1 — Prepare Evaluation Documents
+
+```bash
+python experiments/select_eval_docs.py
+```
+
+Output: `experiments/eval_doc_list.txt` — 22 narrative weekly reports.
+CSV-derived text files and exact duplicates are excluded.
+
+> The actual evaluation documents are proprietary and not included in this
+> repository. See `supplementary/synthetic_docs/` for synthetic documents
+> reproducing the structural characteristics of the corpus.
+
+---
+
+## Step 2 — Generate Gold Standard Annotations
+
+```bash
+python experiments/auto_annotate.py
+```
+
+Annotator: **`gpt-5.2` at `reasoning_effort=high`**. This is deliberately stronger
+than every tested system backbone — a `gpt-4o` annotator would no longer satisfy
+non-circularity once `gpt-5.2` is itself under evaluation.
+
+**Task 1:** assigns each document item to one of 7 top-level project categories.
+**Task 2:** extracts PMO issues with severity labels (BLOCKED / WARNING).
+
+Output: `experiments/annotation_results.json` — 783 Task 1 items, 317 Task 2
+issues (36 BLOCKED, 281 WARNING) across 22 documents. The script resumes from
+partial output, so it is safe to re-run after a timeout.
+
+> **Not human-validated.** This gold standard has not been spot-checked by a human
+> rater. A three-annotator protocol with Cohen's κ adjudication is specified in
+> `../annotation_guideline.md` with a blank template at `../annotation_sheet.xlsx`,
+> but was not executed. Absolute metric values should be read with this in mind;
+> cross-backbone comparisons share one annotator and remain internally consistent.
+
+---
+
+## Step 3 — PSR: JSON Parse Success Rate
+
+### 3a. Unit validation (no API calls)
+
+```bash
+python experiments/experiment_psr_unit.py
+```
+
+Eight synthetic specimens, one per failure mode. This test measures **the parser,
+not the LLM** — it is model-independent by construction.
+
+| Failure Mode | Description | Rescued by |
+|---|---|---|
+| FM-1 | Markdown code fence wrapping | — (B3 also passes) |
+| FM-2 | Embedded raw newline in string value | — (B3 also passes) |
+| FM-3 | Embedded raw tab in string value | S5 |
+| FM-4 | Trailing comma before `}` or `]` | S3 |
+| FM-5 | Stray unescaped backslash | S2 |
+| FM-6 | Token-limit truncation (unclosed brackets) | S4 |
+| FM-7 | Combined: newline + trailing comma | S3 |
+| FM-8 | Severe structural corruption | S4 |
+
+Result: full cascade **8/8**, single-shot (B3) **2/8**.
+
+### 3b. Normal conditions (22 documents × 3 backbones)
+
+```bash
+python experiments/experiment_psr.py
+```
+
+### 3c. Stress test (10 documents × 3 conditions × 3 backbones)
+
+```bash
+python experiments/experiment_psr_stress.py
+```
+
+| Condition | Temperature | Input |
+|-----------|-------------|-------|
+| ST1 | 0.7 | full |
+| ST2 | 0.1 | 50% truncated |
+| ST3 | 0.7 | 50% truncated |
+
+> `gpt-5.2` ignores `temperature`, so ST1/ST3 are effectively no-ops for that arm;
+> only ST2 stresses it.
+
+---
+
+## Step 4 — IRR / TCI / KpT: Memory Strategy Comparison
+
+```bash
+python experiments/experiment_wmdr.py
+```
+
+Ingests each document twice per project and compares five memory strategies
+(smart merge, full regeneration, append-only, sliding-window *k*=2 and *k*=4).
+
+- **IRR** = `|S_v1 ∩ S_v2| / |S_v1|` — knowledge segments preserved on re-ingestion
+- **TCI** — **real** input+output(+reasoning) tokens per cycle, read from the API
+  `usage` field, not a character-count proxy
+- **KpT** = `IRR / TCI`
+
+`full_regen` and `append_only` share a single API call (both are empty-context
+regeneration; they differ only in the merge policy applied afterwards), so
+append-only's reported TCI is charged the same generation cost.
+
+Output: `experiments/results_irr_tci_*.json`
+
+---
+
+## Step 5 — PMA + IE-F1
+
+```bash
+python experiments/experiment_pma_f1.py
+```
+
+Requires `annotation_results.json` from Step 2. Compares Full system, B1, B2.
+Output: `experiments/results_pma_f1_v2_*.json`
+
+---
+
+## Step 6 — B5: Hybrid RAG Baseline
+
+```bash
+python experiments/experiment_b5_rag.py
+```
+
+BM25 (char-bigram tokenised, for unspaced Korean) + `text-embedding-3-small`
+dense retrieval, fused by Reciprocal Rank Fusion, top-5 chunks per project query.
+
+> Upgraded from a TF-IDF-only baseline, which reviewers correctly identified as
+> not representative of modern retrieval.
+
+Output: `experiments/results_b5_rag_*.json`
+
+---
+
+## Step 7 — Latency and Cost
+
+```bash
+python experiments/experiment_latency_cost.py
+```
+
+Measures wall-clock latency and USD cost per document on the dominant call type
+(Stage-2 extraction), sampled over 3 documents per backbone at list API prices.
+Output: `experiments/results_latency_cost.json`
+
+---
+
+## Results Summary
+
+### Ablation — deployed backbone (`gpt-4o-mini`), 22 documents
+
+| System | PMA-P | PMA-F1 | IE-F1 | IRR | KpT |
+|--------|------:|-------:|------:|----:|----:|
+| B1 (No Decomp) | 90.9% | 92.5% | 0.343 | — | — |
+| B2 (No Norm) | 4.5% | 4.5% | 0.019 | — | — |
+| B4 (Full Regen) | — | — | — | 6.8% | 0.0000059 |
+| B5 (Hybrid RAG) | — | — | 0.354 | — | — |
+| B6 (Window k=2) | — | — | — | 32.8% | 0.0000279 |
+| B6 (Window k=4) | — | — | — | 53.3% | 0.0000452 |
+| B7 (Append-only) | — | — | — | 100.0%† | 0.0000870† |
+| **Ours (Full)** | **54.8%** | 44.6% | 0.273 | **98.9%** | 0.0000840 |
+
+† Retains everything by construction, but archive size grows without bound —
+a cost a two-pass IRR/TCI protocol does not capture.
+
+### JSON parse success rate (%) — single-shot (B3) vs. full cascade
+
+| Backbone | Normal | ST1 | ST2 | ST3 |
+|---|---:|---:|---:|---:|
+| `gpt-4o-mini` (B3) | 100 | 100 | 100 | 100 |
+| `gpt-4.1-mini` (B3) | 77.3 | 80 | 70 | **50** |
+| `gpt-5.2` (B3) | 75.0 | 90 | 90 | 100 |
+| **Full cascade, all backbones** | **100** | **100** | **100** | **100** |
+
+The repair cascade looks redundant on the deployed backbone and is essential on
+both newer ones. Mechanism: `gpt-4.1-mini` is more verbose, hits the completion
+ceiling, and truncates — FM-6, which S4 recovers.
+
+### Accuracy and cost across backbones
+
+| Backbone | PMA-F1 | IE-F1 | B5 IE-F1 | Latency | USD/doc | TCI |
+|---|---:|---:|---:|---:|---:|---:|
+| `gpt-4o-mini` | 44.6% | 0.273 | 0.354 | 4.7s | $0.0014 | 11,775 |
+| `gpt-4.1-mini` | 88.7% | 0.583 | 0.572 | 26.5s | $0.0084 | 12,400 |
+| `gpt-5.2` | 93.1% | 0.178 | 0.645 | 37.0s | $0.0422 | 13,117 |
+
+> **`gpt-5.2` IE-F1 anomaly is real, not a bug.** That arm intermittently emits a
+> spurious top-level key named `"[Project Hierarchy]"` — echoing the prompt's own
+> section header as an extracted entity — which pollutes Stage-2 output and
+> depresses downstream issue quality below the hybrid RAG baseline. Left unpatched
+> so the measurement reflects the behaviour as observed.
+
+---
+
+## Dependencies
+
+```bash
+pip install requests python-dotenv scikit-learn numpy rank_bm25 openpyxl
+```
+
+No GPU required; all experiments run on CPU. Estimated API cost for full
+replication across all three backbones: roughly $15–25, dominated by the
+`gpt-5.2` arm (~30× the per-document cost of `gpt-4o-mini`).

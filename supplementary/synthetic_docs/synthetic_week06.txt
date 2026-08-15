@@ -1,0 +1,32 @@
+[TITLE] Weekly Agenda — Week 6 (Synthetic)
+[DATE]  2026-02-10
+[NOTE]  SYNTHETIC DOCUMENT — for reproducibility only. All names, numbers, and events are fictitious.
+============================================================
+[Service #1] AI Consumer Service
+- MAU: 2.27M. Personalization v4 fully rolled out. Retention D30 improved from 31% to 34%.
+- Issue (WARNING): Background sync battery drain reported by 0.3% of users on iOS 17.3. Investigating.
+
+[Service #2] AI Phone Service
+- Streaming STT decision approved. Architecture design complete. Launch rescheduled to Mar 1.
+- Spam detection model v2: F1-score 0.971 on test set. Deployment queued for Feb 17.
+
+[Service #3] AI Business Service
+- Client F onboarding complete. Total active enterprise clients: 14.
+- AI meeting summary feature: expanded to all internal users (2,400 seats).
+
+[Service #4] AI Automotive Service
+- OEM Partner D UX review completed. 4 minor UX adjustments requested; estimated 3 days.
+- Integration testing: 85% complete. No blocking issues.
+- Issue (WARNING): Localization package for Market H missing. Translation vendor contacted.
+
+[Service #5] Platform Integration
+- Multi-tenant isolation: development complete. Security audit scheduled Feb 17.
+- SDK v3.2.0 release candidate prepared.
+
+[Service #6] Ad & Commerce Services
+- Ad creative policy conflict with Platform G resolved. Updated spec published.
+- GMV: KRW 1.35B. New merchant onboarding: +23 merchants in Feb.
+
+[Service #7] Sunset Services
+- Remaining 40 users contacted by phone. 35 migrated; 5 unreachable.
+- Infrastructure shutdown on schedule for Feb 14.

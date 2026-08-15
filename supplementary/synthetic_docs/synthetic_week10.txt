@@ -1,0 +1,31 @@
+[TITLE] Weekly Agenda — Week 10 (Synthetic)
+[DATE]  2026-03-10
+[NOTE]  SYNTHETIC DOCUMENT — for reproducibility only. All names, numbers, and events are fictitious.
+============================================================
+[Service #1] AI Consumer Service
+- MAU: 2.39M. New growth milestone: 2.4M target expected by Mar 17.
+- Agent marketplace: 94 published agents. Revenue share pilot launched with 5 developers.
+
+[Service #2] AI Phone Service
+- Streaming STT: training complete. Evaluation: WER 4.2% (target <5%). Deployment scheduled Mar 17.
+- Voice recording: 7-day retention among activated users: 68%.
+
+[Service #3] AI Business Service
+- Q1 ARR finalized at KRW 1.43B (target KRW 1.5B; 95.3% achievement). Q2 target to be set.
+- Issue (WARNING): 2 enterprise clients (Client H, Client I) requesting custom integrations not on current roadmap. Product committee review needed.
+
+[Service #4] AI Automotive Service
+- OEM Partner D: re-certification result expected Mar 18. Launch still on track for Mar 20.
+- Market H localization: 100% complete. Regional QA started.
+
+[Service #5] Platform Integration
+- New observability features (distributed tracing) added to SDK v3.2.1 (patch).
+- Q1 infrastructure cost review: 7% under budget. Savings reallocated to Q2 capacity planning.
+
+[Service #6] Ad & Commerce Services
+- GMV: KRW 1.47B. Electronics category inventory gap resolved (98% of SKUs now complete).
+- New ad product: sponsored search launched in beta. CTR 6.1% vs display 3.8%.
+- Issue (WARNING): Sponsored search relevance quality below target (precision 0.71, target 0.80). Model retraining scheduled.
+
+[Service #7] Sunset Services
+- No active items.

@@ -1,0 +1,33 @@
+[TITLE] Weekly Agenda — Week 4 (Synthetic — Written Report)
+[DATE]  2026-01-27
+[NOTE]  SYNTHETIC DOCUMENT — for reproducibility only. All names, numbers, and events are fictitious.
+============================================================
+This week's agenda submitted as written report (no in-person meeting).
+
+[Service #1] AI Consumer Service
+- MAU: 2.21M. Monthly active agents created by users: 145K (+18% MoM).
+- Proactive briefing feature beta: 12K opt-in users, satisfaction score 4.2/5.
+
+[Service #2] AI Phone Service
+- Voice recording feature pre-launch QA complete. 3 P1 bugs fixed.
+- Issue (WARNING): On-device STT model size (340MB) exceeds target (<250MB). Compression work in progress; launch may slip 1 week.
+
+[Service #3] AI Business Service
+- Agent Builder 2.0: 2 enterprise contracts signed (Client E, Client F). Total ARR impact: KRW 480M.
+- Issue (WARNING): Admin dashboard showing incorrect usage metrics for Client B. Fix deployed, data reconciliation in progress.
+
+[Service #4] AI Automotive Service
+- Alternative supplier for microphone module confirmed. New delivery date: Mar 5.
+- Sprint 5/5 started. Integration testing phase begins Feb 3.
+
+[Service #5] Platform Integration
+- New feature: multi-tenant isolation for SDK. Design review complete.
+- Monitoring alert: 3 anomalous API calls detected from decommissioned Service #7 endpoint. Investigation ongoing.
+
+[Service #6] Ad & Commerce Services
+- Interactive card ad format extended to all inventory. Overall CTR +12% MoM.
+- Commerce inventory sync lag resolved (migrated to real-time webhook).
+
+[Service #7] Sunset Services
+- Extension period: 612 of 850 enterprise users successfully migrated to Service #3.
+- Remaining 238 users: migration support ongoing through Feb 14.
