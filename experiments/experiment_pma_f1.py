@@ -31,8 +31,8 @@ with open(HIERARCHY_PATH, 'r', encoding='utf-8') as f:
     HIERARCHY = f.read()
 
 PROJECTS = [
-    '[Consumer]', '[Telephony]', '[Enterprise]', '[Automotive]',
-    '[Platform]', '[Commerce]', '[Sunset]'
+    '[Line A]', '[Line B]', '[Line C]', '[Line D]',
+    '[Line E]', '[Shared and Other]', '[Discontinued]'
 ]
 
 MODEL_PLAN = [

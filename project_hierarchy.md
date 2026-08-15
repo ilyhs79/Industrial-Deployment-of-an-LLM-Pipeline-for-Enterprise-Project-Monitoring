@@ -1,32 +1,41 @@
 Portfolio (anonymised)
-├─ [Consumer]
-│  ├─ consumer app / agent workflows
-│  ├─ marketing and growth
-│  ├─ notes, calendar, briefing, search
+
+The real hierarchy is the deploying organisation's own portfolio breakdown
+and its shape is identifying, so this file preserves only the structure the
+pipeline depends on: seven top-level entries, each with sub-tasks that C1
+maps upward, plus two entries whose semantics the paper's analysis relies on
+-- a residual bucket that absorbs cross-cutting work, and a line for
+discontinued products.
+
+├─ [Line A]
+│  ├─ product planning
+│  ├─ growth and marketing
+│  ├─ feature workstream 1
+│  ├─ feature workstream 2
 │  └─ service operations
-├─ [Telephony]
-│  ├─ call service planning
-│  ├─ AI call features (agent call, on-device STT)
-│  ├─ carrier and device support
+├─ [Line B]
+│  ├─ product planning
+│  ├─ new capability development
+│  ├─ partner and channel support
 │  └─ service operations
-├─ [Enterprise]
-│  ├─ B2B strategy and portfolio
-│  ├─ agent builder / developer studio
-│  ├─ enterprise deployments and VoC
+├─ [Line C]
+│  ├─ strategy and portfolio
+│  ├─ platform tooling
+│  ├─ customer deployments
 │  └─ operations, billing, quality
-├─ [Automotive]
-│  ├─ OEM integration projects
-│  └─ automotive UX
-├─ [Platform]
-│  ├─ media platform integration
-│  ├─ navigation platform integration
-│  └─ shared platform / developer tooling
-├─ [Commerce]
-│  ├─ advertising products
-│  ├─ commerce and deals
-│  ├─ budget and cross-cutting programme management
+├─ [Line D]
+│  ├─ partner integration projects
+│  └─ product experience
+├─ [Line E]
+│  ├─ integration programme 1
+│  ├─ integration programme 2
+│  └─ shared tooling
+├─ [Shared and Other]
+│  ├─ advertising and commerce workstreams
+│  ├─ budget and resourcing
+│  ├─ cross-cutting programme management
 │  └─ other shared items
-└─ [Sunset]
+└─ [Discontinued]
    ├─ ProductN wind-down and operations
-   ├─ PetService / ProductX
-   └─ ProductM service termination
+   ├─ ProductP / ProductX
+   └─ ProductM termination and follow-up

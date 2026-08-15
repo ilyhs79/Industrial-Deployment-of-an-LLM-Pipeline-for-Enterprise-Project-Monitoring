@@ -602,14 +602,14 @@ async function getRelevantWikiContext(query) {
     // [HOTFIX] Ensure global Resource/Revenue tracking is loaded when queried
     if (/(매출|예산|비용|인력|리소스|자원|실적|목표)/i.test(queryLower)) {
         relevantProjects.clear();
-        relevantProjects.add('[Revenue]');
+        relevantProjects.add('[Finance]');
     }
 
-    // Convert to array and sort to ensure [Revenue] is always first when included
+    // Convert to array and sort to ensure [Finance] is always first when included
     let relevantProjectsArray = Array.from(relevantProjects);
     relevantProjectsArray.sort((a, b) => {
-        if (a === '[Revenue]') return -1;
-        if (b === '[Revenue]') return 1;
+        if (a === '[Finance]') return -1;
+        if (b === '[Finance]') return 1;
         return 0;
     });
 
@@ -827,7 +827,7 @@ async function getProjectStatus() {
     }
 
     // Custom Sort Order
-    const sortOrder = ['Consumer', 'Telephony', 'Enterprise', 'Platform', 'Automotive', '광고', 'Sunset'];
+    const sortOrder = ['Line A', 'Line B', 'Line C', 'Line E', 'Line D', '광고', 'Discontinued'];
     statusData.sort((a, b) => {
         const getOrder = (g) => {
             for (let i = 0; i < sortOrder.length; i++) {
@@ -919,9 +919,9 @@ async function processCSVResourceIngestion(csvSource) {
 
     const filesToUpdate = [];
 
-    // --- 수정된 요구사항: 과제 목록에서 [Revenue] 등 유사 과제명을 동적으로 추출 ---
+    // --- 수정된 요구사항: 과제 목록에서 [Finance] 등 유사 과제명을 동적으로 추출 ---
     const wikiState = await getWikiState();
-    let targetProjectName = '[Revenue]'; // fallback
+    let targetProjectName = '[Finance]'; // fallback
     const hierarchy = wikiState.hierarchyContent || '';
     const match = hierarchy.match(/\[([^\]]*(?:매출_리소스|리소스\s*현황|매출\s*현황|예산\s*현황)[^\]]*)\]/);
     if (match) {

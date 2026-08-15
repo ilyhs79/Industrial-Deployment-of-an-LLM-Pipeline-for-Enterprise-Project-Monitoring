@@ -2,30 +2,30 @@
 [DATE]  2026-02-17
 [NOTE]  SYNTHETIC DOCUMENT — for reproducibility only. All names, numbers, and events are fictitious.
 ============================================================
-[Service #1] AI Consumer Service
+[Service #1] Line A
 - MAU: 2.29M. iOS battery drain issue resolved (Feb 14 hotfix; background sync interval increased).
 - Agent marketplace soft launch: 48 third-party agents published.
 
-[Service #2] AI Phone Service
+[Service #2] Line B
 - Spam detection v2 deployed. False positive rate: 0.04% (vs 0.11% previously).
 - Streaming STT: prototype demo completed. Architecture review approved.
 
-[Service #3] AI Business Service
+[Service #3] Line C
 - Q1 ARR tracking: KRW 1.2B (target KRW 1.5B). Gap driven by 2 delayed contract signings.
 - Issue (BLOCKED): Client G contract requires custom data residency clause. Legal review ETA: 3 weeks.
 
-[Service #4] AI Automotive Service
+[Service #4] Line D
 - UX adjustments complete. Integration testing: 97% complete.
 - Localization for Market H: 60% translated.
 - Issue (WARNING): OEM Partner D requested additional 2 weeks for internal certification. Launch shifted to Mar 20.
 
-[Service #5] Platform Integration
+[Service #5] Line E
 - Security audit passed with 2 medium findings (both remediated same day).
 - SDK v3.2.0 released to all teams.
 
-[Service #6] Ad & Commerce Services
+[Service #6] Shared and Other
 - GMV: KRW 1.38B. Ad revenue +8% MoM. New programmatic ad channel integrated.
 
-[Service #7] Sunset Services
+[Service #7] Discontinued
 - Infrastructure shutdown completed Feb 14 as scheduled.
 - 5 unreachable users: accounts archived per policy. Closure confirmed.

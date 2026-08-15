@@ -2,30 +2,30 @@
 [DATE]  2026-02-03
 [NOTE]  SYNTHETIC DOCUMENT — for reproducibility only. All names, numbers, and events are fictitious.
 ============================================================
-[Service #1] AI Consumer Service
+[Service #1] Line A
 - MAU: 2.24M. New partnership campaign with Partner F launched; +35K installs in 3 days.
 - A/B test result (personalization v4): +7.2% session duration confirmed. Rolling out to 100%.
 
-[Service #2] AI Phone Service
+[Service #2] Line B
 - STT model compression: 310MB achieved. Target <250MB still pending; alternative: streaming STT.
 - Issue (BLOCKED): Launch decision deferred pending STT resolution. New target launch date Feb 15.
 
-[Service #3] AI Business Service
+[Service #3] Line C
 - Q1 enterprise onboarding: Client E live (Jan 31), Client F onboarding in progress.
 - New feature: AI meeting summary auto-distribution. Internal pilot: 200 users, NPS 62.
 
-[Service #4] AI Automotive Service
+[Service #4] Line D
 - Sprint 5/5: integration testing 40% complete. No blocking issues.
 - OEM Partner D UX review scheduled Feb 10.
 
-[Service #5] Platform Integration
+[Service #5] Line E
 - Multi-tenant isolation feature: implementation 70% complete.
 - Anomalous API calls from decommissioned endpoint: traced to legacy monitoring agent. Disabled.
 
-[Service #6] Ad & Commerce Services
+[Service #6] Shared and Other
 - GMV: KRW 1.31B (+11% WoW, post-holiday recovery).
 - Issue (WARNING): New ad creative policy from Platform G conflicts with current format spec. Legal review underway.
 
-[Service #7] Sunset Services
+[Service #7] Discontinued
 - Final migration push: 198 of 238 remaining users migrated as of Feb 3.
 - Service #7 infrastructure shutdown scheduled Feb 14.

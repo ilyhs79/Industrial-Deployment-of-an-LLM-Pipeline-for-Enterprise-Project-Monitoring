@@ -1,71 +1,83 @@
-# PMO LLM Wiki — Source Code
+# Production PMO Knowledge-Management Pipeline
 
-This repository contains the source code for the paper:
+Anonymous code release accompanying the EACL Industry Track submission
+*Evaluating a Production LLM Knowledge-Management Pipeline Across Three
+Backbone Generations: An Industrial Case Study*.
 
-> **An LLM-Based Automated Knowledge Management Pipeline for Enterprise Project Monitoring:
-> A Multi-Strategy Approach to Structured Information Extraction**
-> Scientific Reports (submitted)
+An LLM pipeline that ingests weekly project status reports and maintains a
+structured, continuously updated wiki per project category. It has run in
+production for five months inside a large enterprise; this repository is the
+code, with all project, product, and organisation names replaced by generic
+placeholders.
 
-## Overview
+## Contributions
 
-An end-to-end LLM-based pipeline that automatically ingests weekly project status reports
-and maintains a structured, continuously updated wiki per project category.
+| | Component | Where |
+|---|---|---|
+| **C1** | Taxonomy-constrained entity normalisation | `wiki_manager.py` (`_remap_extracted_data`, `_build_hierarchy_mapping`) |
+| **C2** | Eight-strategy JSON repair cascade | `wiki_manager.py` (`robust_parse_json`, S1--S5) |
+| **C3** | Section-aware temporal merge | `wiki_manager.py` (`generate_history_only` branch) |
+| **C4** | Two-stage routing | `wikiService.js` orchestration + Stage-2/3 split |
 
-### Four Contributions
-- **C1** Hierarchically-constrained entity normalisation
-- **C2** Multi-strategy JSON repair pipeline (8 strategies, 5 failure modes)
-- **C3** Section-aware temporal smart merge
-- **C4** Two-stage decomposed extraction pipeline
-
-## Structure
+## Layout
 
 ```
 backend/
-  wiki_manager.py       # Core pipeline (C1-C4)
-  llm_client.py         # LLM API wrapper
-  evaluate_history.py   # Quality evaluation
-  bulk_ingest.py        # Batch ingestion entry point
-  wikiService.js        # Node.js orchestration
-  server.js             # Express API server
-frontend/
-  index.html / app.js / styles.css
-confluence_to_llm.py    # Confluence page fetcher
+  wiki_manager.py      # pipeline core: C1-C4, JSON repair, week merge
+  llm_client.py        # OpenAI-compatible client; per-model parameter handling
+  wikiService.js       # stage orchestration
+  server.js            # Express API
+frontend/              # wiki browser UI
+experiments/           # every experiment in the paper (see EXPERIMENTS.md)
 supplementary/
-  synthetic_docs/       # 10 synthetic documents for reproducibility
+  synthetic_docs/      # 10 synthetic weekly reports
+project_hierarchy.md   # anonymised taxonomy (7 top-level categories)
 ```
 
 ## Setup
 
 ```bash
-# 1. Copy environment template
-cp backend/.env.example backend/.env
-# Fill in your LLM API credentials
-
-# 2. Install Node dependencies
+cp backend/.env.example backend/.env    # then fill in credentials
 cd backend && npm install
-
-# 3. Install Python dependencies
-pip install requests beautifulsoup4 python-dotenv
-
-# 4. Run
+pip install requests python-dotenv scikit-learn numpy rank_bm25 openpyxl
 node backend/server.js
 ```
 
-## Configuration (backend/.env)
+`llm_client.py` targets any OpenAI-compatible endpoint. Reasoning models
+(`gpt-5*`, `o1`, `o3`, `o4`) are routed differently: they reject sampling
+parameters and require `max_completion_tokens`, which the client handles.
 
-```
-LLM_API_URL=https://api.openai.com/v1/chat/completions
-LLM_API_KEY=your_api_key_here
-LLM_MODEL_NAME=gpt-4o-mini
-CONFLUENCE_DOMAIN=https://your-confluence-domain.com
-CONFLUENCE_API_TOKEN=your_token_here
-```
+## Reproducing the experiments
 
-## Synthetic Documents
+See `EXPERIMENTS.md`. Note two limits on reproducibility:
 
-See `supplementary/synthetic_docs/` for 10 anonymised synthetic weekly reports
-that reproduce the structural characteristics of the evaluation corpus.
+1. **The evaluation corpus is proprietary and is not included.** The paper's
+   numbers come from 22 real weekly reports that cannot be released.
+   `supplementary/synthetic_docs/` reproduces the corpus's structure, not its
+   content, and is roughly two orders of magnitude shorter per document, so
+   it will not reproduce the paper's values.
+2. **Result files are not included**, as they embed excerpts of the
+   proprietary corpus.
 
-## Citation
+The experiments that do not depend on the private corpus run as-is:
+`experiment_psr_unit.py` (parser regression suite) and
+`experiment_repair_baselines.py` (cascade vs. off-the-shelf libraries) make
+no API calls and need no data.
 
-To be added upon acceptance.
+## Anonymisation
+
+Project, product, and organisation names are placeholders: five generic
+business lines (`[Line A]`--`[Line E]`), a residual catch-all
+(`[Shared and Other]`), and a wind-down line (`[Discontinued]`); products
+appear as `ProductM`, `ProductN`, and so on.
+
+The abstraction is deliberate. Even with names removed, *which* business
+lines one organisation runs together is itself identifying, so the taxonomy
+here keeps only the structure the pipeline and the paper's analysis need:
+seven top-level entries, sub-tasks for C1 to map upward, a residual bucket
+that absorbs cross-cutting work, and a discontinued line. The synthetic
+corpus uses the same placeholders.
+
+Korean text remaining in prompts and in week-label parsing is intrinsic to
+the system, which processes Korean-language reports, and carries no
+organisational identifiers.

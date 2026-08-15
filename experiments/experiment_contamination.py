@@ -51,8 +51,8 @@ with open(os.path.join(ROOT, 'project_hierarchy.md'), encoding='utf-8') as f:
     HIERARCHY = f.read()
 
 PROJECTS = [
-    '[Consumer]', '[Telephony]', '[Enterprise]', '[Automotive]',
-    '[Platform]', '[Commerce]', '[Sunset]'
+    '[Line A]', '[Line B]', '[Line C]', '[Line D]',
+    '[Line E]', '[Shared and Other]', '[Discontinued]'
 ]
 
 GEN_MODEL   = os.environ.get('CCR_GEN_MODEL', 'gpt-4o-mini-2024-07-18')

@@ -690,7 +690,7 @@ def _build_hierarchy_mapping(hierarchy_content):
     mapping = {}
     current_top_level = None
     for line in hierarchy_content.split('\n'):
-        # Match top level project like [Consumer]
+        # Match top level project like [Line A]
         match = re.search(r'\[(.*?)\]', line)
         if match and ('├─' in line or '└─' in line) and not '(A-' in line:
             current_top_level = f"[{match.group(1)}]"
@@ -700,7 +700,7 @@ def _build_hierarchy_mapping(hierarchy_content):
             continue
         
         if current_top_level:
-            # Extract text from lines like ├─ (A-01) Consumer 사업
+            # Extract text from lines like ├─ (A-01) Line A 사업
             # or ├─ ProductD 관련
             clean_line = line.replace('├─', '').replace('└─', '').replace('│', '').strip()
             if clean_line:
@@ -710,13 +710,13 @@ def _build_hierarchy_mapping(hierarchy_content):
                     mapping[clean_line] = current_top_level
 
     # Explicitly map known problematic ones just in case
-    mapping['ProductN'] = '[Sunset]'
-    mapping['ProductM'] = '[Sunset]'
-    mapping['PetService'] = '[Sunset]'
-    mapping['Consumer Primary'] = '[Consumer]'
-    mapping['ProductA'] = '[Commerce]'
-    mapping['ProductT'] = '[Commerce]'
-    mapping['전화 광고'] = '[Commerce]'
+    mapping['ProductN'] = '[Discontinued]'
+    mapping['ProductM'] = '[Discontinued]'
+    mapping['ProductP'] = '[Discontinued]'
+    mapping['Line A core'] = '[Line A]'
+    mapping['ProductA'] = '[Shared and Other]'
+    mapping['ProductT'] = '[Shared and Other]'
+    mapping['전화 광고'] = '[Shared and Other]'
     
     return mapping
 
@@ -910,11 +910,11 @@ def manage_wiki(new_sources, wiki_state, target_project=None, list_projects_only
 
             "### 과제 분류 규칙 (CRITICAL):\n"
 
-            "1. **Level 2 대분류 전용**: [Project Hierarchy]에서 **대괄호 `[]`로 묶인 이름(Level 2)**만 추출하세요. (예: '[Consumer]', '[Commerce]', '[Sunset]')\n"
+            "1. **Level 2 대분류 전용**: [Project Hierarchy]에서 **대괄호 `[]`로 묶인 이름(Level 2)**만 추출하세요. (예: '[Line A]', '[Shared and Other]', '[Discontinued]')\n"
 
             "2. **하위 과제 금지**: 하위 세부 과제명(Level 3, 예: '(A-01) ...')은 **절대로** 독립된 과제로 추출하지 마세요. 소스 내용이 세부 과제에 관한 것이라도 반드시 그 상위의 [대분류]로 매핑해야 합니다.\n"
 
-            "3. **[Sunset] 포함**: 만약 소스 내용이 ProductN, PetService, ProductM 등 Sunset 대상 서비스에 관한 것이라면 반드시 '[Sunset]' 과제명으로 분류하세요.\n"
+            "3. **[Discontinued] 포함**: 만약 소스 내용이 ProductN, ProductP, ProductM 등 Discontinued 대상 서비스에 관한 것이라면 반드시 '[Discontinued]' 과제명으로 분류하세요.\n"
 
             "4. **파일 시스템 안정성**: 과제명에 특수문자(`/`, `:`, `*`, `?`, `\"`, `<`, `>`, `|`)가 포함되어 있다면 언더바(`_`)로 대체하세요. 단, 대괄호 `[]`와 하이픈 `-`은 허용하되 가급적 언더바로 통일하는 것이 안전합니다.\n"
 
@@ -926,7 +926,7 @@ def manage_wiki(new_sources, wiki_state, target_project=None, list_projects_only
 
             "    { \"name\": \"[Assistant_B2C]\" },\n"
 
-            "    { \"name\": \"[Commerce]\" },\n"
+            "    { \"name\": \"[Shared and Other]\" },\n"
 
             "    { \"name\": \"[Fade_out]\" }\n"
 
@@ -970,7 +970,7 @@ def manage_wiki(new_sources, wiki_state, target_project=None, list_projects_only
 
             system_prompt = (
 
-                "당신은 PMO 지식 그래프 및 핵심 정보 분석가 AI입니다. [New Sources]를 분석하여 [Project Hierarchy]에 대괄호 `[...]`로 둘러싸인 **프로젝트(과제)명** (예: [Consumer])을 중심으로 지식 그래프를 구성하고 요약 정보를 추출하세요.\n\n"
+                "당신은 PMO 지식 그래프 및 핵심 정보 분석가 AI입니다. [New Sources]를 분석하여 [Project Hierarchy]에 대괄호 `[...]`로 둘러싸인 **프로젝트(과제)명** (예: [Line A])을 중심으로 지식 그래프를 구성하고 요약 정보를 추출하세요.\n\n"
 
                 "### 그래프 구성 지침 (KNOWLEDGE GRAPH EXTRACTION):\n"
 
@@ -1431,7 +1431,7 @@ def manage_wiki(new_sources, wiki_state, target_project=None, list_projects_only
 
             "1. **이동 대상 식별**: 사용자 요청에서 키워드(예: 'smart glass'), SubTask ID(예: '(A-10)'), "
 
-            "   또는 프로젝트명(예: '[Automotive]')을 파악하여 graph의 nodes와 edges, "
+            "   또는 프로젝트명(예: '[Line D]')을 파악하여 graph의 nodes와 edges, "
 
             "   wiki MD 파일에서 관련 내용을 모두 식별하세요.\n"
 
@@ -1451,7 +1451,7 @@ def manage_wiki(new_sources, wiki_state, target_project=None, list_projects_only
 
             "### 중요 규칙:\n"
 
-            "- MD 파일 경로 형식: `wiki/[프로젝트명]/[프로젝트명].md` (예: `wiki/[Consumer]/[Consumer].md`)\n"
+            "- MD 파일 경로 형식: `wiki/[프로젝트명]/[프로젝트명].md` (예: `wiki/[Line A]/[Line A].md`)\n"
 
             "- 기존 MD 내용을 최대한 보존하되, 이동 대상 섹션만 변경하세요.\n"
 
@@ -1535,11 +1535,11 @@ def manage_wiki(new_sources, wiki_state, target_project=None, list_projects_only
             "{\n"
             "  \"project_sections\": [\n"
             "    {\n"
-            "      \"project\": \"[Consumer]\",\n"
+            "      \"project\": \"[Line A]\",\n"
             "      \"section\": \"## 📊 예산 및 리소스 분석\\n> [!NOTE]\\n> 데이터 기준일: 2026-05\\n### 주요 현황\\n- **매출 성장**: 전월 대비 매출이 15% 상승하여 120억 원 달성\\n- **인력 증원**: 신규 기능 개발을 위해 투입 인력이 45명에서 50명으로 증가\\n### 주요 이슈\\n- **CapEx 예산 소진 속도**: 상반기 CapEx 예산 150억 중 이미 130억(86%)이 집행되어 하반기 예산 부족 리스크 존재\"\n"
             "    },\n"
             "    {\n"
-            "      \"project\": \"[Telephony]\",\n"
+            "      \"project\": \"[Line B]\",\n"
             "      \"section\": \"## 📊 예산 및 리소스 분석\\n...\"\n"
             "    }\n"
             "  ]\n"
@@ -1662,7 +1662,7 @@ def manage_wiki(new_sources, wiki_state, target_project=None, list_projects_only
 
         data_type_hint = params.get("data_type_hint", "매출/예산/리소스")
 
-        target_project_name = params.get("target_project_name", "[Revenue]")
+        target_project_name = params.get("target_project_name", "[Finance]")
 
         # Strip brackets for the filename path
 

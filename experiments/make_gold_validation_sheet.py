@@ -44,8 +44,8 @@ N_BLOCKED = 15          # of N_TASK2; rest WARNING
 FLOOR_PER_CATEGORY = 5  # minimum Task-1 items per project category
 
 PROJECTS = [
-    '[Consumer]', '[Telephony]', '[Enterprise]', '[Automotive]',
-    '[Platform]', '[Commerce]', '[Sunset]'
+    '[Line A]', '[Line B]', '[Line C]', '[Line D]',
+    '[Line E]', '[Shared and Other]', '[Discontinued]'
 ]
 
 import openpyxl

@@ -59,8 +59,8 @@ _ANNOTATOR_IS_REASONING = ANNOTATOR_MODEL.lower().startswith(("gpt-5", "o1", "o3
 
 # ── Project categories (real production taxonomy; see project_hierarchy.md) ──
 PROJECTS = [
-    '[Consumer]', '[Telephony]', '[Enterprise]', '[Automotive]',
-    '[Platform]', '[Commerce]', '[Sunset]'
+    '[Line A]', '[Line B]', '[Line C]', '[Line D]',
+    '[Line E]', '[Shared and Other]', '[Discontinued]'
 ]
 
 # ── Annotation prompt ──────────────────────────────────────────────
@@ -75,7 +75,7 @@ Analyse the given weekly report and perform two annotation tasks.
 Classify each item (paragraph/bullet) in the document into one of the 7
 top-level categories given in the [Project Hierarchy] block below the
 document. Use the bracketed top-level category name exactly as it appears
-in the hierarchy (e.g. "[Consumer]"). If an item references only a
+in the hierarchy (e.g. "[Line A]"). If an item references only a
 sub-task name, map it up to its top-level parent category.
 
 ### Task 2: Issue Extraction
@@ -87,12 +87,12 @@ Extract issues the PMO should attend to and assess their severity.
 ### Output Format (STRICT JSON)
 {
   "task1": [
-    {"item_num": 1, "summary": "Item summary (max 10 chars)", "project": "[Consumer]"},
-    {"item_num": 2, "summary": "...", "project": "[Telephony]"}
+    {"item_num": 1, "summary": "Item summary (max 10 chars)", "project": "[Line A]"},
+    {"item_num": 2, "summary": "...", "project": "[Line B]"}
   ],
   "task2": [
-    {"issue_num": 1, "project": "[Consumer]", "summary": "Issue summary (30 chars)", "severity": "BLOCKED"},
-    {"issue_num": 2, "project": "[Telephony]", "summary": "...", "severity": "WARNING"}
+    {"issue_num": 1, "project": "[Line A]", "summary": "Issue summary (30 chars)", "severity": "BLOCKED"},
+    {"issue_num": 2, "project": "[Line B]", "summary": "...", "severity": "WARNING"}
   ]
 }"""
 

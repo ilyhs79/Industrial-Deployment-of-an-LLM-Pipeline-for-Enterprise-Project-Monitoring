@@ -37,8 +37,8 @@ from llm_client import generate_text, get_embedding
 from wiki_manager import robust_parse_json
 
 PROJECTS = [
-    '[Consumer]', '[Telephony]', '[Enterprise]', '[Automotive]',
-    '[Platform]', '[Commerce]', '[Sunset]'
+    '[Line A]', '[Line B]', '[Line C]', '[Line D]',
+    '[Line E]', '[Shared and Other]', '[Discontinued]'
 ]
 
 MODEL_PLAN = [

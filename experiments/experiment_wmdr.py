@@ -42,8 +42,8 @@ EVAL_LIST = os.path.join(ROOT, 'experiments', 'eval_doc_list.txt')
 
 # Top-level taxonomy (7 top-level categories from project_hierarchy.md)
 PROJECTS = [
-    '[Consumer]', '[Telephony]', '[Enterprise]', '[Automotive]',
-    '[Platform]', '[Commerce]', '[Sunset]'
+    '[Line A]', '[Line B]', '[Line C]', '[Line D]',
+    '[Line E]', '[Shared and Other]', '[Discontinued]'
 ]
 
 # Models: (name, doc_subset_stride). stride=1 -> full corpus; stride=3 -> ~1/3 subset.

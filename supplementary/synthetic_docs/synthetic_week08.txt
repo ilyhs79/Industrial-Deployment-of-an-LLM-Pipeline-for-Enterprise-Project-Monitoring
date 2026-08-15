@@ -2,31 +2,31 @@
 [DATE]  2026-02-24
 [NOTE]  SYNTHETIC DOCUMENT — for reproducibility only. All names, numbers, and events are fictitious.
 ============================================================
-[Service #1] AI Consumer Service
+[Service #1] Line A
 - MAU: 2.33M. Agent marketplace: 48 → 71 published agents (+48% in 1 week).
 - Issue (WARNING): Third-party agent quality review backlog: 34 pending submissions (SLA 5 days, current avg 9 days). Reviewer capacity insufficient.
 
-[Service #2] AI Phone Service
+[Service #2] Line B
 - Streaming STT: infrastructure provisioning complete. Model training started.
 - Voice recording feature final QA underway (target Mar 1 launch unchanged).
 
-[Service #3] AI Business Service
+[Service #3] Line C
 - Client G contract: data residency clause agreed in principle. Signing expected Mar 10.
 - Product roadmap review: 3 new enterprise features approved for Q2.
 
-[Service #4] AI Automotive Service
+[Service #4] Line D
 - Integration testing: 100% complete. All test cases passed.
 - Localization for Market H: 95% translated.
 - Awaiting OEM Partner D certification result (expected Mar 18).
 
-[Service #5] Platform Integration
+[Service #5] Line E
 - SDK v3.2.0 adoption: 10/12 teams upgraded.
 - New API rate limiting policy published. Effective Mar 1.
 
-[Service #6] Ad & Commerce Services
+[Service #6] Shared and Other
 - GMV: KRW 1.41B (record weekly high). Conversion rate: 3.8% (at target).
 - Issue (WARNING): Commerce checkout latency spike (avg 3.1s) observed Feb 22-23. Cause: DB connection pool exhaustion. Fix deployed Feb 23.
 
-[Service #7] Sunset Services
+[Service #7] Discontinued
 - Post-shutdown: 0 active users. Monitoring dashboards decommissioned.
 - Final closure report submitted to leadership.

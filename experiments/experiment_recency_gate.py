@@ -35,7 +35,7 @@ load_dotenv(os.path.join(BACKEND, '.env'))
 from wiki_manager import manage_wiki
 
 MODELS = ['gpt-4o-mini-2024-07-18', 'gpt-4.1-mini', 'gpt-5.2']
-PROJECTS = ['[Consumer]', '[Telephony]', '[Enterprise]']
+PROJECTS = ['[Line A]', '[Line B]', '[Line C]']
 N_DOCS = 5
 
 # Phrases indicating the model declined to report due to recency.

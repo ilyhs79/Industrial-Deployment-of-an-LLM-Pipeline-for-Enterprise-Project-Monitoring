@@ -308,7 +308,7 @@ app.post('/api/chat', async (req, res) => {
             // Map: Ask LLM to extract relevant information from each chunk
             const partialAnswers = await Promise.all(historyChunks.map(async (chunk, i) => {
                 const chunkContext = `${fullBaseContext}\n\n--- HISTORY CHUNK ${i+1} ---\n${chunk}`;
-                const prompt = `You are a helpful assistant. The user asked: "${question}".\n\nExtract and summarize any information relevant to this question from the provided HISTORY CHUNK. If nothing is relevant, reply with "관련 정보 없음".\n[CRITICAL RULE]: When the user asks about financial numbers (sales, revenue, budget, targets, GMV), you MUST prioritize structured data (e.g. lists under "📊 전체 데이터 현황" or "[Revenue]") over unstructured narrative text about specific events. Provide the exact numbers from the lists.`;
+                const prompt = `You are a helpful assistant. The user asked: "${question}".\n\nExtract and summarize any information relevant to this question from the provided HISTORY CHUNK. If nothing is relevant, reply with "관련 정보 없음".\n[CRITICAL RULE]: When the user asks about financial numbers (sales, revenue, budget, targets, GMV), you MUST prioritize structured data (e.g. lists under "📊 전체 데이터 현황" or "[Finance]") over unstructured narrative text about specific events. Provide the exact numbers from the lists.`;
                 return llmService.generateResponse(prompt, chunkContext);
             }));
 
@@ -320,7 +320,7 @@ app.post('/api/chat', async (req, res) => {
             // Normal single chunk response
             const singleChunk = (historyChunks && historyChunks.length > 0) ? historyChunks[0] : "";
             const finalContext = `${fullBaseContext}\n\n--- HISTORY ---\n${singleChunk}`;
-            const prompt = `You are a helpful assistant. The user asked: "${question}".\n\n[CRITICAL RULE]: When the user asks about financial numbers (sales, revenue, budget, targets), you MUST prioritize structured data (e.g. lists under "📊 전체 데이터 현황" or "[Revenue]") over unstructured narrative text about specific events. Provide the exact numbers from the lists.`;
+            const prompt = `You are a helpful assistant. The user asked: "${question}".\n\n[CRITICAL RULE]: When the user asks about financial numbers (sales, revenue, budget, targets), you MUST prioritize structured data (e.g. lists under "📊 전체 데이터 현황" or "[Finance]") over unstructured narrative text about specific events. Provide the exact numbers from the lists.`;
             answer = await llmService.generateResponse(prompt, finalContext);
         }
 

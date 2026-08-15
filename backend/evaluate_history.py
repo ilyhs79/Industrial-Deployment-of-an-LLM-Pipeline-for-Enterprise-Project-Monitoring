@@ -52,7 +52,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Evaluate the quality of history extraction.")
     parser.add_argument("--raw", required=True, help="Path to the raw source file")
     parser.add_argument("--history", required=True, help="Path to the history markdown file")
-    parser.add_argument("--project", required=True, help="Name of the target project (e.g., '[Consumer]')")
+    parser.add_argument("--project", required=True, help="Name of the target project (e.g., '[Line A]')")
     
     args = parser.parse_args()
     

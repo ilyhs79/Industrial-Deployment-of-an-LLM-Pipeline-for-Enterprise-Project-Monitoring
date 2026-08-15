@@ -2,30 +2,30 @@
 [DATE]  2026-01-20
 [NOTE]  SYNTHETIC DOCUMENT — for reproducibility only. All names, numbers, and events are fictitious.
 ============================================================
-[Service #1] AI Consumer Service
+[Service #1] Line A
 - MAU: 2.18M. iOS App Store re-submission approved Jan 16. New agent feature live.
 - Memory optimization completed; battery usage reduced by 11%.
 
-[Service #2] AI Phone Service
+[Service #2] Line B
 - Regulatory approval received Jan 17. Voice recording feature cleared for launch Feb 1.
 - Integration with Partner A: development 60% complete.
 
-[Service #3] AI Business Service
+[Service #3] Line C
 - Client D latency issue resolved (DB index optimization; avg response now 1.3s).
 - Q1 enterprise pipeline: 8 prospects in negotiation, 3 in contract review.
 
-[Service #4] AI Automotive Service
+[Service #4] Line D
 - Sprint 4/5 complete. Scope expansion request from OEM Partner D: +3 weeks to timeline.
 - Issue (BLOCKED): Hardware supply constraint for in-car microphone module. Supplier E unable to fulfill Feb order. Alternative supplier evaluation underway.
 
-[Service #5] Platform Integration
+[Service #5] Line E
 - All 12 teams migrated to SDK v3.1.0. Legacy SDK v2.x deprecated.
 - API gateway throughput test: sustained 12K RPS with <50ms p95 latency.
 
-[Service #6] Ad & Commerce Services
+[Service #6] Shared and Other
 - New ad format (interactive card) launched. Pilot CTR: 5.2% vs 3.8% standard format.
 - Issue (WARNING): Commerce inventory sync delay (avg 8 min lag, target <2 min). Root cause: upstream ERP batch schedule conflict.
 
-[Service #7] Sunset Services
+[Service #7] Discontinued
 - Leadership approved 2-week extension to Feb 14 for 850 enterprise users.
 - Legacy data archive verification 100% complete.
