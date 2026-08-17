@@ -139,8 +139,11 @@ def run_condition(label, temperature, truncate_ratio):
         )
 
         try:
+            # max_tokens=8192 matches production's real extract_info_only
+            # budget (see experiment_psr.py); this script previously used
+            # half that, inflating stress-condition failures.
             raw = generate_text(SYSTEM_PROMPT, user_content,
-                                temperature=temperature, max_tokens=4096)
+                                temperature=temperature, max_tokens=8192)
         except Exception as e:
             print(f"    [LLM ERR] {fname[:40]}: {e}")
             continue

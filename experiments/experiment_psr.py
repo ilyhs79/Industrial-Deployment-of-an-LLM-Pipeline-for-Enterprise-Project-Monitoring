@@ -206,12 +206,16 @@ def run_psr_for_model(model_name, docs, tag):
         user_content = build_user_content(doc)
 
         # Call LLM
+        # max_tokens=8192 matches wiki_manager.py's real extract_info_only
+        # budget (the shared generate_text call site) -- an earlier version
+        # of this script used 4096, half the real production ceiling, which
+        # inflated single-shot (B3) failures that don't occur in deployment.
         try:
             raw_response = generate_text(
                 system_prompt=SYSTEM_PROMPT,
                 user_content=user_content,
                 temperature=0.1,
-                max_tokens=4096
+                max_tokens=8192
             )
         except Exception as e:
             print(f"  [LLM ERROR] {e}")

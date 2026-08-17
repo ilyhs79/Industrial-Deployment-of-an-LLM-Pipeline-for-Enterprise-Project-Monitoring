@@ -12,11 +12,18 @@ This script measures how often each backbone does that, which determines
 whether IE-F1 differences across backbones reflect extraction quality or
 this evaluation artifact.
 
+It runs each (doc, project) pair TWICE: once with the real wall-clock date
+(replicating the original bug) and once with reference_date pinned to
+shortly after the document's own week (the fix in wiki_manager.py). This
+turns the diagnosis into a controlled before/after comparison rather than a
+one-sided demonstration.
+
 Usage:
   python experiments/experiment_recency_gate.py
 """
 
 import sys, os, json, re
+from datetime import datetime, timedelta
 
 if sys.platform == 'win32' and hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -51,13 +58,22 @@ def is_gated(dashboard):
     return any(re.search(p, dashboard) for p in GATE_PATTERNS)
 
 
+def reference_date_for(fname):
+    m = re.search(r'(20\d{6})', fname)
+    if not m:
+        return None
+    d = datetime.strptime(m.group(1), '%Y%m%d')
+    return (d + timedelta(days=3)).strftime('%Y-%m-%d')
+
+
 def main():
     with open(EVAL_LIST, encoding='utf-8') as f:
         names = [l.strip() for l in f if l.strip()]
     step = max(1, len(names) // N_DOCS)
     docs = names[::step][:N_DOCS]
 
-    results = {m: {'gated': 0, 'total': 0, 'empty_dash': 0, 'detail': []}
+    results = {m: {'unpinned': {'gated': 0, 'total': 0, 'detail': []},
+                    'pinned':   {'gated': 0, 'total': 0, 'detail': []}}
                for m in MODELS}
 
     for model in MODELS:
@@ -69,6 +85,7 @@ def main():
                 continue
             with open(path, encoding='utf-8') as f:
                 text = f.read()
+            refdate = reference_date_for(fname)
             for proj in PROJECTS:
                 try:
                     h = manage_wiki(new_sources=[{'title': fname, 'text': text}],
@@ -77,37 +94,46 @@ def main():
                     hist = json.loads(h).get('files_to_update', [{}])[0].get('content', '')
                     if not hist.strip():
                         continue
-                    d = manage_wiki(new_sources=[],
-                                    wiki_state={f'wiki/{proj}/{proj}_history.md': hist},
-                                    target_project=proj, main_file_only=True)
-                    dash = json.loads(d).get('files_to_update', [{}])[0].get('content', '')
+                    ws = {f'wiki/{proj}/{proj}_history.md': hist}
+
+                    d_un = manage_wiki(new_sources=[], wiki_state=ws,
+                                       target_project=proj, main_file_only=True)
+                    dash_un = json.loads(d_un).get('files_to_update', [{}])[0].get('content', '')
+
+                    d_pin = manage_wiki(new_sources=[], wiki_state=ws,
+                                        target_project=proj, main_file_only=True,
+                                        reference_date=refdate)
+                    dash_pin = json.loads(d_pin).get('files_to_update', [{}])[0].get('content', '')
                 except Exception as e:
                     print(f"    [ERR] {fname[:30]} {proj}: {e}")
                     continue
 
-                g = is_gated(dash)
-                results[model]['total'] += 1
-                results[model]['gated'] += int(g)
-                results[model]['empty_dash'] += int(not dash.strip())
-                results[model]['detail'].append(
-                    {'doc': fname, 'project': proj, 'gated': g,
-                     'dash_len': len(dash), 'dash_head': dash[:160]})
-                print(f"    {fname[:34]:<34} {proj:<14} gated={g}")
+                for arm, dash in (('unpinned', dash_un), ('pinned', dash_pin)):
+                    g = is_gated(dash)
+                    results[model][arm]['total'] += 1
+                    results[model][arm]['gated'] += int(g)
+                    results[model][arm]['detail'].append(
+                        {'doc': fname, 'project': proj, 'gated': g,
+                         'dash_len': len(dash), 'dash_head': dash[:160]})
+                print(f"    {fname[:34]:<34} {proj:<14} "
+                      f"unpinned_gated={is_gated(dash_un)}  pinned_gated={is_gated(dash_pin)}")
 
-        r = results[model]
-        rate = r['gated'] / r['total'] if r['total'] else 0
-        print(f"  -> recency-gated {r['gated']}/{r['total']} = {rate:.1%}")
+        for arm in ('unpinned', 'pinned'):
+            r = results[model][arm]
+            rate = r['gated'] / r['total'] if r['total'] else 0
+            print(f"  -> {arm}: recency-gated {r['gated']}/{r['total']} = {rate:.1%}")
 
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
 
-    print(f"\n{'='*60}\n  RECENCY-GATE RATE\n{'='*60}")
-    print(f"  {'Backbone':<28}{'gated':>8}{'total':>8}{'rate':>9}")
-    print('  ' + '-' * 52)
+    print(f"\n{'='*60}\n  RECENCY-GATE RATE: BEFORE (unpinned) vs AFTER (pinned) FIX\n{'='*60}")
+    print(f"  {'Backbone':<20}{'unpinned':>12}{'pinned':>12}")
+    print('  ' + '-' * 44)
     for m in MODELS:
-        r = results[m]
-        rate = r['gated'] / r['total'] if r['total'] else 0
-        print(f"  {m:<28}{r['gated']:>8}{r['total']:>8}{rate:>8.1%}")
+        ru = results[m]['unpinned']; rp = results[m]['pinned']
+        rate_u = ru['gated'] / ru['total'] if ru['total'] else 0
+        rate_p = rp['gated'] / rp['total'] if rp['total'] else 0
+        print(f"  {m:<20}{rate_u:>11.1%}{rate_p:>12.1%}")
     print(f"\n  -> {OUT}")
 
 

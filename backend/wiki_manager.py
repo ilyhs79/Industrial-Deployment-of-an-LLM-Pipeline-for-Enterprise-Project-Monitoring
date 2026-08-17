@@ -1036,8 +1036,6 @@ def manage_wiki(new_sources, wiki_state, target_project=None, list_projects_only
 
 
 
-        import time
-
         import re
 
 
@@ -1315,7 +1313,14 @@ def manage_wiki(new_sources, wiki_state, target_project=None, list_projects_only
 
 
 
-        today_date = datetime.now().strftime("%Y-%m-%d")
+        # Production always uses the real current date. Evaluation harnesses
+        # replaying a historical corpus long after the fact can pin this via
+        # params["reference_date"] (YYYY-MM-DD), so the "most recent 2 weeks"
+        # filter below is evaluated against a date contemporaneous with the
+        # documents rather than against today's real date -- otherwise every
+        # dashboard correctly reports "nothing recent" and Stage 4 output
+        # collapses regardless of extraction quality.
+        today_date = params.get("reference_date") or datetime.now().strftime("%Y-%m-%d")
 
 
 
@@ -1790,11 +1795,13 @@ def manage_wiki(new_sources, wiki_state, target_project=None, list_projects_only
 
     MAX_ATTEMPTS = 3
 
+    _call_meta = None
+
     for attempt in range(MAX_ATTEMPTS):
 
         try:
 
-            response_text = generate_text(
+            response_text, _call_meta = generate_text(
 
                 system_prompt=system_prompt,
 
@@ -1802,11 +1809,13 @@ def manage_wiki(new_sources, wiki_state, target_project=None, list_projects_only
 
                 temperature=0.1,
 
-                max_tokens=8192
+                max_tokens=8192,
+
+                return_meta=True
 
             )
 
-            
+
 
             # If generate_text returned an error string directly
 
@@ -1814,7 +1823,7 @@ def manage_wiki(new_sources, wiki_state, target_project=None, list_projects_only
 
                 raise Exception(response_text)
 
-                
+
 
             break # Success
 
@@ -1911,6 +1920,9 @@ def manage_wiki(new_sources, wiki_state, target_project=None, list_projects_only
                 parsed["extracted_data"] = _remap_extracted_data(parsed["extracted_data"], hierarchy_content)
             if "graph" in parsed:
                 parsed["graph"] = _clean_graph_projects(parsed["graph"], hierarchy_content)
+
+        if _call_meta is not None:
+            parsed["_usage"] = [_call_meta]
 
         return json.dumps(parsed, ensure_ascii=False)
 

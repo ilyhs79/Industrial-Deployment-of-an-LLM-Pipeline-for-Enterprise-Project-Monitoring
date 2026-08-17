@@ -9,6 +9,7 @@ Compares: Full system vs B2 (No Norm) vs B1 (No Decomp)
 """
 
 import sys, os, json, re
+from datetime import datetime, timedelta
 
 if sys.platform == 'win32' and hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -40,6 +41,20 @@ MODEL_PLAN = [
     ('gpt-4.1-mini', 1),
     ('gpt-5.2', 3),
 ]
+
+# Reviewer-identified bug: Stage 4 asks the model to filter history to "the
+# most recent 14 days" relative to today's real date. Replaying a historical
+# corpus (Jan-May 2026) long after the fact means every dashboard correctly
+# reports nothing recent, regardless of extraction quality -- collapsing
+# IE-F1 to a measure of the recency gate, not of the pipeline. We pin the
+# reference date to shortly after each document's own week so the single
+# week of history built from that document falls inside the 14-day window.
+def reference_date_for(doc_title):
+    m = re.search(r'(20\d{6})', doc_title)
+    if not m:
+        return None
+    d = datetime.strptime(m.group(1), '%Y%m%d')
+    return (d + timedelta(days=3)).strftime('%Y-%m-%d')
 
 # ── Gold loader ───────────────────────────────────────────────────
 def load_gold():
@@ -170,7 +185,8 @@ def run_full_dashboard(doc_text, doc_title):
             new_sources=[],
             wiki_state={f"wiki/{proj}/{proj}_history.md": hist},
             target_project=proj,
-            main_file_only=True
+            main_file_only=True,
+            reference_date=reference_date_for(doc_title)
         )
         try:
             dash = json.loads(dash_str).get('files_to_update', [{}])[0].get('content', '')
@@ -293,7 +309,8 @@ def run_b1_pipeline(doc_text, doc_title):
             new_sources=[],
             wiki_state={f"wiki/{proj}/{proj}_history.md": hist},
             target_project=proj,
-            main_file_only=True
+            main_file_only=True,
+            reference_date=reference_date_for(doc_title)
         )
         try:
             dash = json.loads(dash_str).get('files_to_update', [{}])[0].get('content', '')
