@@ -90,7 +90,11 @@ def run_b2_extraction(doc_text, doc_title):
         f"### [New Sources]\n--- {doc_title} ---\n{text}\n\n"
         "Return ONLY JSON."
     )
-    raw = generate_text(SYSTEM_PROMPT, user_content, temperature=0.1, max_tokens=4096)
+    # 8192 matches wiki_manager.py's real extract_info_only budget. B2 is an
+    # ablation of normalisation only; holding it to a smaller budget than the
+    # full system would confound it with the token-budget artifact of
+    # \S{results}.
+    raw = generate_text(SYSTEM_PROMPT, user_content, temperature=0.1, max_tokens=8192)
     try:
         result = robust_parse_json(raw)
         # Return RAW keys WITHOUT normalization
@@ -211,7 +215,8 @@ def run_b2_dashboard(doc_text, doc_title):
         f"### [Project Hierarchy]\n{HIERARCHY}\n\n"
         f"### [New Sources]\n--- {doc_title} ---\n{text}\n\nReturn ONLY JSON."
     )
-    raw = generate_text(SYSTEM_PROMPT, user_content, temperature=0.1, max_tokens=4096)
+    # 8192: same production-budget parity as run_b2_extraction above.
+    raw = generate_text(SYSTEM_PROMPT, user_content, temperature=0.1, max_tokens=8192)
     try:
         extracted = robust_parse_json(raw).get('extracted_data', {})
     except Exception:

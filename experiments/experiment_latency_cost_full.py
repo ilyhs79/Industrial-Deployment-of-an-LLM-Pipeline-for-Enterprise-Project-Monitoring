@@ -55,14 +55,24 @@ PRICING = {
 }
 
 MODELS = list(PRICING.keys())
-N_DOCS = 3   # same sample size as experiment_latency_cost.py
+# Documents per backbone. Three was enough to establish the order-of-
+# magnitude cost gap but left per-document variance uncharacterised, and
+# this corpus ranges from 602 to over 30,000 words -- exactly the axis a
+# three-document sample cannot speak to. The two cheaper backbones now
+# cover the full corpus; gpt-5.2 keeps the cost-bounded 8-document subset
+# its accuracy figures use, so cost and accuracy are measured on the same
+# documents.
+DOC_PLAN = {
+    'gpt-4o-mini-2024-07-18': None,   # None = full corpus
+    'gpt-4.1-mini':           None,
+    'gpt-5.2':                3,      # stride: every third document
+}
 
 
-def load_docs(n):
+def load_docs(stride=None):
     with open(EVAL_LIST, encoding='utf-8') as f:
         names = [l.strip() for l in f if l.strip()]
-    step = max(1, len(names) // n)
-    picked = names[::step][:n]
+    picked = names[::stride] if stride else names
     docs = []
     for fname in picked:
         p = os.path.join(RAW_DIR, fname)
@@ -132,11 +142,12 @@ def run_doc_pipeline(doc_title, doc_text, ref_date):
 
 
 def main():
-    docs = load_docs(N_DOCS)
-    print(f"[INFO] {len(docs)} documents sampled for full-pipeline latency/cost benchmark\n")
+    print("[INFO] full-pipeline latency/cost benchmark\n")
 
     results = {}
     for model in MODELS:
+        docs = load_docs(DOC_PLAN.get(model))
+        print(f"[INFO] {model}: {len(docs)} documents")
         os.environ['LLM_MODEL_NAME'] = model
         print(f"{'='*64}\n  {model}\n{'='*64}")
         rows = []
@@ -171,12 +182,20 @@ def main():
             lat = [r['total_latency_s'] for r in rows]
             costs = [r['total_usd_cost'] for r in rows]
             calls_n = [r['n_calls'] for r in rows]
+            words = [len(t.split()) for _, t in docs]
             summary = {
                 'n': len(rows),
                 'latency_mean_s': round(statistics.mean(lat), 2),
                 'latency_median_s': round(statistics.median(lat), 2),
+                'latency_sd_s': round(statistics.stdev(lat), 2) if len(lat) > 1 else 0.0,
+                'latency_min_s': round(min(lat), 2),
+                'latency_max_s': round(max(lat), 2),
                 'usd_per_doc_mean': round(statistics.mean(costs), 6),
+                'usd_per_doc_sd': round(statistics.stdev(costs), 6) if len(costs) > 1 else 0.0,
+                'usd_per_doc_min': round(min(costs), 6),
+                'usd_per_doc_max': round(max(costs), 6),
                 'mean_calls_per_doc': round(statistics.mean(calls_n), 1),
+                'usd_per_1k_words': round(sum(costs) / max(1, sum(words)) * 1000, 6),
             }
             print(f"\n  mean full-pipeline latency {summary['latency_mean_s']}s | "
                   f"${summary['usd_per_doc_mean']:.5f}/doc | "

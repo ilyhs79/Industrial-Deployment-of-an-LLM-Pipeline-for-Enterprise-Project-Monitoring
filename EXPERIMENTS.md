@@ -190,19 +190,28 @@ Output: `experiments/results_latency_cost.json`
 
 ### Ablation — deployed backbone (`gpt-4o-mini`), 22 documents
 
+All IE-F1 values below use the corrected metric (one-to-one matching with a
+validated equivalence judge). The superseded formula is kept in
+`ie_metrics.score_legacy` for comparison; it overstates issue recovery
+1.9-4.8x depending on the arm.
+
 | System | PMA-P | PMA-F1 | IE-F1 | IRR | KpT |
 |--------|------:|-------:|------:|----:|----:|
-| B1 (No Decomp) | 90.9% | 92.5% | 0.343 | — | — |
-| B2 (No Norm) | 4.5% | 4.5% | 0.019 | — | — |
+| B1 (No Decomp) | 90.9% | 92.5% | 0.099 | — | — |
+| B2 (No Norm) | 0.1% | 0.1% | 0.000 | — | — |
 | B4 (Full Regen) | — | — | — | 6.8% | 0.0000059 |
-| B5 (Hybrid RAG) | — | — | 0.354 | — | — |
+| B5 (Hybrid RAG) | — | — | 0.077 | — | — |
 | B6 (Window k=2) | — | — | — | 32.8% | 0.0000279 |
 | B6 (Window k=4) | — | — | — | 53.3% | 0.0000452 |
 | B7 (Append-only) | — | — | — | 100.0%† | 0.0000870† |
-| **Ours (Full)** | **54.8%** | 44.6% | 0.273 | **98.9%** | 0.0000840 |
+| **Ours (Full)** | **91.1%** | 73.7% | 0.102 | **98.9%**‡ | 0.0000840 |
 
 † Retains everything by construction, but archive size grows without bound —
 a cost a two-pass IRR/TCI protocol does not capture.
+
+‡ Single-cycle. Replaying all 22 documents chronologically
+(`experiment_multicycle_semantic.py`) gives 84.5% literal and 88.1% judged
+bullet retention: one re-ingestion does not represent continuous operation.
 
 ### JSON parse success rate (%) — single-shot (B3) vs. full cascade
 
@@ -221,15 +230,21 @@ ceiling, and truncates — FM-6, which S4 recovers.
 
 | Backbone | PMA-F1 | IE-F1 | B5 IE-F1 | Latency | USD/doc | TCI |
 |---|---:|---:|---:|---:|---:|---:|
-| `gpt-4o-mini` | 44.6% | 0.273 | 0.354 | 4.7s | $0.0014 | 11,775 |
-| `gpt-4.1-mini` | 88.7% | 0.583 | 0.572 | 26.5s | $0.0084 | 12,400 |
-| `gpt-5.2` | 93.1% | 0.178 | 0.645 | 37.0s | $0.0422 | 13,117 |
+| `gpt-4o-mini` | 73.7% | 0.102 | 0.077 | 42s | $0.0126 | 11,775 |
+| `gpt-4.1-mini` | 87.9% | 0.243 | 0.115 | 104s | $0.0481 | 12,400 |
+| `gpt-5.2` | 83.7% | 0.375 | 0.104 | 182s | $0.2577 | 13,117 |
 
-> **`gpt-5.2` IE-F1 anomaly is real, not a bug.** That arm intermittently emits a
-> spurious top-level key named `"[Project Hierarchy]"` — echoing the prompt's own
-> section header as an extracted entity — which pollutes Stage-2 output and
-> depresses downstream issue quality below the hybrid RAG baseline. Left unpatched
-> so the measurement reflects the behaviour as observed.
+Latency and USD are per document over the full ingestion pipeline (22/22/8
+documents); TCI is per project re-ingestion cycle, a different protocol —
+the two columns are not commensurable.
+
+> **The `gpt-5.2` IE-F1 inversion was a harness defect, since fixed.** Stage 4
+> summarises the two most recent weeks; replaying a Jan-May 2026 corpus against
+> today's date made the model that obeyed that instruction look like it had
+> failed. Pinning the reference date to each document's own week removes the
+> inversion. Separately, that arm intermittently emits a spurious top-level key
+> named `"[Project Hierarchy]"`, echoing the prompt's own section header as an
+> extracted entity; C1 drops it before storage.
 
 ---
 
@@ -240,5 +255,26 @@ pip install requests python-dotenv scikit-learn numpy rank_bm25 openpyxl
 ```
 
 No GPU required; all experiments run on CPU. Estimated API cost for full
-replication across all three backbones: roughly $15–25, dominated by the
-`gpt-5.2` arm (~30× the per-document cost of `gpt-4o-mini`).
+replication across all three backbones: roughly $60–90, dominated by the
+`gpt-5.2` arm (~20x the per-document cost of `gpt-4o-mini`) and by the
+equivalence judging behind IE-F1 and the gold-omission audit.
+
+## Evaluation machinery added after the first submission
+
+| Script | Purpose |
+|---|---|
+| `ie_metrics.py` | scoring variants; `score_legacy` is the superseded formula |
+| `ie_judge.py` | equivalence judge, cached verdicts, one-to-one matching |
+| `generate_ie_predictions.py` | regenerates every arm and saves predictions |
+| `score_ie_final.py` | scores saved predictions under all variants |
+| `generate_gold_recall_candidates.py` → `make_gold_recall_sheet.py` → `score_gold_recall.py` | gold-omission audit |
+| `experiment_multicycle_semantic.py` | 22-cycle replay, literal and judged retention |
+| `validate_prefilter_threshold.py` | evidence that an embedding prefilter is unsafe |
+| `make_scoping_audit_sheet.py` | sheet for auditing what scoping removes |
+
+Run order matters: these share `cache_ie_judge.json`, and concurrent writers
+lose each other's entries. Run one at a time.
+
+Predictions are saved deliberately. The metric defect reported in the paper
+forced a full regeneration only because no experiment had kept its outputs;
+with `preds/` on disk, a future metric change is a rescore.

@@ -6,7 +6,8 @@ Backbone Generations: An Industrial Case Study*.
 
 An LLM pipeline that ingests weekly project status reports and maintains a
 structured, continuously updated wiki per project category. It has run in
-production for five months inside a large enterprise; this repository is the
+production since late 2025 inside a large enterprise; the paper evaluates
+it on the 22 weekly reports of January--May 2026. This repository is the
 code, with all project, product, and organisation names replaced by generic
 placeholders.
 
@@ -63,6 +64,25 @@ The experiments that do not depend on the private corpus run as-is:
 `experiment_psr_unit.py` (parser regression suite) and
 `experiment_repair_baselines.py` (cascade vs. off-the-shelf libraries) make
 no API calls and need no data.
+
+### Evaluation machinery added after the first submission
+
+The paper reports that its original IE metric was wrong; the replacement
+and the audits around it are here:
+
+| File | What it does |
+|---|---|
+| `ie_metrics.py` | scoring variants, including the original formula kept for comparison |
+| `ie_judge.py` | issue-equivalence judge, verdict cache, one-to-one matching |
+| `generate_ie_predictions.py` | regenerates every arm and **saves predictions**, so a future metric change is a rescore rather than a rerun |
+| `score_ie_final.py` | scores saved predictions under all variants |
+| `generate_gold_recall_candidates.py`, `make_gold_recall_sheet.py`, `score_gold_recall.py` | the gold-omission audit |
+| `experiment_multicycle_semantic.py` | 22-cycle chronological replay, literal and judged retention |
+| `validate_prefilter_threshold.py` | why an embedding prefilter was rejected |
+
+Judges run at temperature 0.0; verdicts are cached by text pair in
+`cache_ie_judge.json` (not released, as it embeds corpus excerpts), so
+repeated runs vary only in generation.
 
 ## Anonymisation
 
