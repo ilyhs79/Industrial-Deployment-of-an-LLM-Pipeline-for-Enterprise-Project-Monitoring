@@ -1,6 +1,6 @@
 # Production PMO Knowledge-Management Pipeline
 
-Anonymous code release accompanying the paper *What Testing a Deployed
+Code release accompanying the paper *What Testing a Deployed
 LLM Knowledge-Management Pipeline Revealed: An Industrial Experience
 Report*.
 
