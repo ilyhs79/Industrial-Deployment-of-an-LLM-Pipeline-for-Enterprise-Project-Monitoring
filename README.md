@@ -1,8 +1,8 @@
 # Production PMO Knowledge-Management Pipeline
 
-Anonymous code release accompanying the EACL Industry Track submission
-*Evaluating a Production LLM Knowledge-Management Pipeline Across Three
-Backbone Generations: An Industrial Case Study*.
+Anonymous code release accompanying the paper *What Testing a Deployed
+LLM Knowledge-Management Pipeline Revealed: An Industrial Experience
+Report*.
 
 An LLM pipeline that ingests weekly project status reports and maintains a
 structured, continuously updated wiki per project category. It has run in
@@ -30,6 +30,7 @@ backend/
   server.js            # Express API
 frontend/              # wiki browser UI
 experiments/           # every experiment in the paper (see EXPERIMENTS.md)
+production_replay/     # replay of the unmodified batch job (see EXPERIMENTS.md)
 supplementary/
   synthetic_docs/      # 10 synthetic weekly reports
 project_hierarchy.md   # anonymised taxonomy (7 top-level categories)
@@ -65,7 +66,7 @@ The experiments that do not depend on the private corpus run as-is:
 `experiment_repair_baselines.py` (cascade vs. off-the-shelf libraries) make
 no API calls and need no data.
 
-### Evaluation machinery added after the first submission
+### Evaluation machinery added during revision
 
 The paper reports that its original IE metric was wrong; the replacement
 and the audits around it are here:
@@ -79,6 +80,11 @@ and the audits around it are here:
 | `generate_gold_recall_candidates.py`, `make_gold_recall_sheet.py`, `score_gold_recall.py` | the gold-omission audit |
 | `experiment_multicycle_semantic.py` | 22-cycle chronological replay, literal and judged retention |
 | `validate_prefilter_threshold.py` | why an embedding prefilter was rejected |
+
+Scripts added later (scoping with a shared extraction, the human
+reference, the memory replay, the graph-guard diagnostic, the output
+checks and the production replay) are listed at the end of
+`EXPERIMENTS.md`.
 
 Judges run at temperature 0.0; verdicts are cached by text pair in
 `cache_ie_judge.json` (not released, as it embeds corpus excerpts), so

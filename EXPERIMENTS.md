@@ -259,7 +259,7 @@ replication across all three backbones: roughly $60–90, dominated by the
 `gpt-5.2` arm (~20x the per-document cost of `gpt-4o-mini`) and by the
 equivalence judging behind IE-F1 and the gold-omission audit.
 
-## Evaluation machinery added after the first submission
+## Evaluation machinery added during revision
 
 | Script | Purpose |
 |---|---|
@@ -279,7 +279,7 @@ Predictions are saved deliberately. The metric defect reported in the paper
 forced a full regeneration only because no experiment had kept its outputs;
 with `preds/` on disk, a future metric change is a rescore.
 
-## Additions for the journal version (December 2026)
+## Further additions (December 2026)
 
 | Script | What it does | Paper |
 |---|---|---|
