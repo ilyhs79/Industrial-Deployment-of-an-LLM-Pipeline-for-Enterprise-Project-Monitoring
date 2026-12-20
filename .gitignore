@@ -1,0 +1,12 @@
+# Data and secrets: never commit
+.env
+*.env
+backend/raw/
+backend/wiki/
+backend/uploads/
+experiments/*.json
+experiments/*.xlsx
+
+__pycache__/
+*.pyc
+node_modules/
