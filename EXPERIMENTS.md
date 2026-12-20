@@ -278,3 +278,17 @@ lose each other's entries. Run one at a time.
 Predictions are saved deliberately. The metric defect reported in the paper
 forced a full regeneration only because no experiment had kept its outputs;
 with `preds/` on disk, a future metric change is a rescore.
+
+## Additions for the journal version (December 2026)
+
+| Script | What it does | Paper |
+|---|---|---|
+| `experiments/experiment_scoping_controlled.py`, `analyze_scoping_controlled.py`, `experiment_scoping_issues_controlled.py` | Context scoping with a shared extraction (B1 vs B1s) | Routing (C4), scoping table |
+| `experiments/experiment_backbone_issues_controlled.py` | Backbone comparison with production date inputs and the graph guard (repaired runs) | Issue F1 tables |
+| `experiments/make_human_reference_sheet.py`, `build_human_reference.py`, `score_human_reference.py`, `score_backbones_human_ref.py`, `test_reference_effect.py` | Build and score the six-document human reference (annotation data not released) | Human reference |
+| `experiments/experiment_memory_replay.py` | 22-document multi-cycle replay of C3, B4h and B7 | Temporal merge (C3) |
+| `experiments/_graph_guard.py`, `experiment_graph_guard_diagnostic.py` | Guard for malformed graph nodes (D6) and the paired date/no-date diagnostic | Production behaviour |
+| `experiments/check_wiki_outputs.py` | Link check (A1) and placeholder check (A2) on a generated wiki | Audit, checks table |
+| `production_replay/` + `backend/run_bulk_ingest.js` | Replay of the unmodified batch job in an isolated copy; `hooks/sitecustomize.py` logs every model response without code changes; `analyze_replay.py` summarises skips, surviving summaries, sections and checks | Replaying production |
+
+Usage for the replay: `REPO=<repo root> bash production_replay/setup_run.sh <run_dir>`, then `PYTHON_CMD=<python> bash production_replay/run_replay.sh <run_dir>`, then `python production_replay/analyze_replay.py <run_dir> ...`. Source reports are not released; put your own in `backend/raw/`.
